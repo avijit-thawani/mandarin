@@ -2,7 +2,7 @@
 
 React + TypeScript web app for learning Mandarin with adaptive quiz practice, modality-level tracking, and cloud sync.
 
----
+<p align="center"><a href="docs/media/saras-demo.mp4"><img src="docs/media/saras-demo.webp" width="360" alt="Saras demo video, playing silently with captions"></a><br><sub><a href="docs/media/saras-demo.mp4">Watch with sound</a> · street footage: AmbienceX, CC BY 3.0, via Wikimedia Commons</sub></p>
 
 ## Agent Operating Instructions (Read First)
 
