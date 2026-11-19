@@ -41,14 +41,17 @@ function App() {
   const todayFilter = useTodayFilterStore();
   const auth = useAuth();
   const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hasLoadedFromCloud = useRef(false);
+  const loadedForUserId = useRef<string | null>(null);
   
-  // Load data from cloud on login
+  // Load data from cloud on login. Keyed by user id, not a one-shot flag: signing out
+  // and into a different account without a page reload must reload, or the previous
+  // account's words stay in memory under the new user id.
   useEffect(() => {
-    if (auth.isAuthenticated && auth.user && !hasLoadedFromCloud.current) {
-      hasLoadedFromCloud.current = true;
-      store.loadFromCloud(auth.user.id);
-      settingsStore.loadFromCloud(auth.user.id);
+    const userId = auth.user?.id;
+    if (auth.isAuthenticated && userId && loadedForUserId.current !== userId) {
+      loadedForUserId.current = userId;
+      store.loadFromCloud(userId);
+      settingsStore.loadFromCloud(userId);
     }
   }, [auth.isAuthenticated, auth.user?.id]);
   

@@ -15,6 +15,27 @@ const STORAGE_KEY = 'langseed_progress';
 const LAST_SYNC_KEY = 'langseed_last_sync';
 const PROGRESS_CACHE_KEY = 'langseed_progress_cache';
 const PENDING_SYNC_KEY = 'langseed_pending_sync';
+// User id whose progress the local cache holds. The cache keys above are shared by
+// every account on the device, so without this a second account signing in inherited
+// the first one's words and the next sync wrote them under the wrong user id. That is
+// how one user's 333 progress rows were replaced by another's in Oct 2026.
+const CACHE_OWNER_KEY = 'langseed_cache_owner';
+
+function loadCacheOwner(): string | null {
+  try {
+    return localStorage.getItem(CACHE_OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveCacheOwner(userId: string): void {
+  try {
+    localStorage.setItem(CACHE_OWNER_KEY, userId);
+  } catch (e) {
+    console.error('Failed to save cache owner:', e);
+  }
+}
 
 // Load progress from localStorage
 function loadProgress(): { concepts: Concept[] } {
@@ -127,6 +148,10 @@ export interface VocabularyStore {
 
 export function useVocabularyStore(): VocabularyStore {
   const [concepts, setConcepts] = useState<Concept[]>([]);
+  // Whose progress `concepts` holds. Kept in state next to `concepts` and always set in
+  // the same batch, so any closure sees a matching pair and syncToCloud can refuse to
+  // upload one account's words under another's id. null = unknown (pre-existing cache).
+  const [conceptsOwner, setConceptsOwner] = useState<string | null>(loadCacheOwner);
   const [progressSnapshots, setProgressSnapshots] = useState<ProgressSnapshot[]>([]);
   const [initialized, setInitialized] = useState(false);
   
@@ -437,6 +462,13 @@ export function useVocabularyStore(): VocabularyStore {
 
   // Cloud sync: Save to Supabase
   const syncToCloud = useCallback(async (userId: string): Promise<SyncResult> => {
+    // Never upload words that were loaded for someone else (or for nobody we can name).
+    // The pending flag is left set; loadFromCloud for this user clears it.
+    if (conceptsOwner !== userId) {
+      console.warn('[VocabStore] Sync skipped: local vocabulary is not confirmed as this account\'s');
+      return { success: false, error: 'Local vocabulary belongs to a different account' };
+    }
+
     setIsSyncing(true);
     setSyncError(null);
     
@@ -462,12 +494,28 @@ export function useVocabularyStore(): VocabularyStore {
     } finally {
       setIsSyncing(false);
     }
-  }, [concepts, clearPendingSync]);
+  }, [concepts, conceptsOwner, clearPendingSync]);
 
   // Cloud sync: Load from Supabase (source of truth)
   const loadFromCloud = useCallback(async (userId: string): Promise<void> => {
     setIsSyncing(true);
     setSyncError(null);
+
+    // The cache is another account's: drop it before fetching, so this user never sees
+    // or uploads those words even if the fetch below fails. A cache with no recorded
+    // owner is kept on screen (it is almost always this user's, from before ownership
+    // was tracked) but stays un-syncable until a load for this user replaces it.
+    const cachedOwner = loadCacheOwner();
+    const cacheIsForeign = cachedOwner !== null && cachedOwner !== userId;
+    if (cacheIsForeign) {
+      setConcepts([]);
+      setConceptsOwner(null);
+      setProgressSnapshots([]);
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(PROGRESS_CACHE_KEY);
+      localStorage.removeItem(CACHE_OWNER_KEY);
+      clearPendingSync();
+    }
     
     try {
       const { concepts: cloudConcepts, error } = await fetchFromCloud(userId);
@@ -491,7 +539,9 @@ export function useVocabularyStore(): VocabularyStore {
         }) as Concept[];
         
         setConcepts(migratedConcepts);
+        setConceptsOwner(userId);
         saveProgress(migratedConcepts);
+        saveCacheOwner(userId);
         
         const now = new Date().toISOString();
         setLastSyncTime(now);
@@ -499,8 +549,17 @@ export function useVocabularyStore(): VocabularyStore {
         clearPendingSync();
         
         console.log(`[VocabStore] Loaded ${migratedConcepts.length} concepts from cloud`);
-      } else {
+      } else if (cachedOwner === userId) {
         console.log('[VocabStore] No cloud data found, keeping local data');
+      } else {
+        // Nothing in the cloud for this user, and the cache was never confirmed as
+        // theirs: start empty rather than adopt words of unknown origin.
+        setConcepts([]);
+        setConceptsOwner(userId);
+        saveProgress([]);
+        saveCacheOwner(userId);
+        clearPendingSync();
+        console.log('[VocabStore] No cloud data found, starting with an empty vocabulary');
       }
     } catch (err) {
       setSyncError(err instanceof Error ? err.message : 'Failed to load from cloud');
