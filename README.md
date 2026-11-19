@@ -106,7 +106,7 @@ High-churn: `QuizPage`, `quiz.ts`, settings stores, `SyntaxExerciseCard`/`syntax
 
 **Supabase `vocabulary` table is the single source of truth.** `src/data/hsk1_vocabulary.json` is kept for reference/scripts but is NOT imported at runtime.
 
-On login, `loadFromCloud` fetches `user_progress JOIN vocabulary` (including `category`). localStorage caches concepts for instant boot; Supabase overwrites stale cache. Custom words use `source: 'chat'` and are first-class — they work in Quiz, Study, Syntax, and Vocab identically to HSK1 words.
+On login, `loadFromCloud` fetches `user_progress JOIN vocabulary` (including `category`). localStorage caches concepts for instant boot; Supabase overwrites stale cache. The cache is tagged with the user id it was loaded for, and sync only uploads when that matches the signed-in user. Custom words use `source: 'chat'` and are first-class — they work in Quiz, Study, Syntax, and Vocab identically to HSK1 words.
 
 **To add new vocabulary:** insert into the Supabase `vocabulary` table (required: `word`, `pinyin`, `part_of_speech`, `meaning`, `chapter`, `source`, `category`). Users can also add words via the Chat tab or a Trivia card suggestion (stored as `source: 'chat'`).
 
@@ -379,6 +379,7 @@ Historical incident (Feb 2, 2026): a migration changed ID references and added a
 9. **Trivia curation never ran (Sep 2026)** — `TRIVIA_DEBUG_SHOW_ALL` shipped `true` in the feature's first commit and stayed true, and the ranking effect returns early on it. Every generated card was shown, `rankTrivia` never ran in production, and each later "improve the recommendations" commit landed on code a debug flag had already switched off. **Lesson**: a debug override that skips a whole code path must default to off on `main`; a flag left on makes every subsequent fix to that path unobservable.
 10. **Accepted trivia words orphaned (Sep 2026)** — `addCustomWord` inserted the `vocabulary` row and left `user_progress` to the debounced sync. `loadFromCloud` replaces the local cache wholesale from `user_progress`, so a word added and not synced before the next app open disappeared from every surface while staying in the catalog. Now enrolled at add time. **Lesson**: a `vocabulary` row without `user_progress` is invisible — write both in the same action, never across a sync boundary.
 9. **Streak recovery paid the wrong gap (Sep 2026)** — extras were spent newest-gap-first, so older gaps expired out of `RECOVERY_WINDOW` and permanently severed the run behind them; users lost restorable streak length with no warning. **Lesson**: when credits expire, spend them earliest-deadline-first.
+11. **One account's progress written over another's (Oct 2026)** — the localStorage cache was shared by every account on a device and `App.tsx` loaded from the cloud once per page load, so signing into a second account without a reload kept the first account's words in memory and the next sync upserted them under the new user id (333 of Avi's rows became copies of Niyati's). The cache now records its owner (`langseed_cache_owner`), `loadFromCloud` drops a foreign cache and runs on every user-id change, and `syncToCloud` refuses to upload unless the in-memory words were loaded for that user. **Lesson**: any per-user data cached client-side must carry the user id, and the upload path must check it.
 
 ---
 
