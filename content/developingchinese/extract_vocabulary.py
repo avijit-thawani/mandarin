@@ -171,7 +171,7 @@ def call_model(png: bytes, label: str) -> dict:
         "https://openrouter.ai/api/v1/chat/completions",
         headers={
             "Authorization": f"Bearer {key}",
-            "HTTP-Referer": "https://saras-mandarin.netlify.app",
+            "HTTP-Referer": "https://mandarin.thawani.co",
             "X-Title": "Saras Mandarin vocab extraction",
         },
         json={

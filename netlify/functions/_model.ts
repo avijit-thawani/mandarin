@@ -36,7 +36,7 @@ export function getModel(envKey: 'TRIVIA_MODEL' | 'CHAT_MODEL'): LanguageModel {
       apiKey: openrouterKey,
       // Surfaces the app on OpenRouter's dashboard and rankings.
       headers: {
-        'HTTP-Referer': 'https://saras-mandarin.netlify.app',
+        'HTTP-Referer': 'https://mandarin.thawani.co',
         'X-Title': 'Saras Mandarin',
       },
     });
