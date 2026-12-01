@@ -3097,7 +3097,7 @@ function findMatchingWords(
  * any slot template whose verb/particle/negator the user hasn't accepted —
  * "unlock" with surprise vocabulary the user never saw in the Vocab tab.
  *
- * For Niyati's case (Feb 2026) this was the entire syntax bug: she had no
+ * For one user (Feb 2026) this was the entire syntax bug: she had no
  * person nouns, so every other template failed slot-matching, and
  * `how_to_write` was the lone survivor — same mystery sentence every time.
  */
