@@ -4,7 +4,7 @@
 // personality, not preferences — exposing them in Profile would invite users to
 // turn the character into either wallpaper or a nuisance. They live here, in one
 // file, so there's a single place to open when we want to retune. See the
-// "Tuning Constants" section of README.md.
+// "Tuning Constants" section of AGENTS.md.
 //
 // The four variability axes, and what scopes each one:
 //   colour  (sari + veena wood) — fixed for a whole session
