@@ -2,7 +2,7 @@
 
 React + TypeScript web app for learning Mandarin with adaptive quiz practice, modality-level tracking, and cloud sync. Live at [mandarin.thawani.co](https://mandarin.thawani.co) (sign-in is invite-only; the code here is open to read and self-host).
 
-<p align="center"><a href="docs/media/saras-demo.mp4"><img src="docs/media/saras-demo.webp" width="360" alt="Saras demo video, playing silently with captions"></a><br><sub><a href="docs/media/saras-demo.mp4">Watch with sound</a> · street footage: AmbienceX, CC BY 3.0, via Wikimedia Commons</sub></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/81fdfc7a-4867-4567-be19-0616e39188aa" controls width="360"></video><br><sub>60-second demo, with sound (<a href="docs/media/saras-demo.mp4">MP4 file</a>) · street footage: AmbienceX, CC BY 3.0, via Wikimedia Commons</sub></p>
 
 ## Agent Operating Instructions (Read First)
 
