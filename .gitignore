@@ -37,8 +37,9 @@ content/hsk1/hsk1_structure_analysis.txt
 content/hsk1/hsk1_structure_analysis.txt
 *.pdf
 
-# Analysis data (may contain user quiz attempts)
+# Analysis data (may contain user quiz attempts / progress rows)
 analysis/*.json
+analysis/*.sql
 
 # Local, ad-hoc review/enumeration output (may contain user data; never commit)
 .local-review/

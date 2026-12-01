@@ -1,6 +1,9 @@
 // Login page for Supabase authentication
 import { useState } from 'react';
-import { LogIn, AlertCircle, Loader2, Zap } from 'lucide-react';
+import { LogIn, AlertCircle, Loader2, Zap, Github } from 'lucide-react';
+import { haptic } from '../services/hapticService';
+
+const GITHUB_URL = 'https://github.com/avijit-thawani/mandarin';
 
 const DEV_USER_EMAIL = import.meta.env.VITE_DEV_USER_EMAIL || '';
 const DEV_USER_PASSWORD = import.meta.env.VITE_DEV_USER_PASSWORD || '';
@@ -108,7 +111,7 @@ export function LoginPage({ onLogin, loading, error, onClearError }: LoginPagePr
                 <p className="text-xs opacity-80 mt-1">
                   Want to join?{' '}
                   <a 
-                    href="https://github.com/avi-otterai/mandarin/issues"
+                    href={`${GITHUB_URL}/issues`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="link link-hover font-medium"
@@ -118,6 +121,23 @@ export function LoginPage({ onLogin, loading, error, onClearError }: LoginPagePr
                 </p>
               </div>
             </div>
+          </div>
+
+          {/* For visitors without an account: the code is public */}
+          <div className="text-center mt-4">
+            <p className="text-xs text-base-content/60 mb-2">
+              Saras is open source — read the code or run your own copy.
+            </p>
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-chunky btn-outline w-full"
+              onClick={() => haptic('tap')}
+            >
+              <Github className="w-5 h-5" />
+              View the code on GitHub
+            </a>
           </div>
 
           {/* Dev Mode Quick Login (localhost only) */}

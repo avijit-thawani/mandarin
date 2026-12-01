@@ -1,6 +1,6 @@
 # Saras - Mandarin Learning App
 
-React + TypeScript web app for learning Mandarin with adaptive quiz practice, modality-level tracking, and cloud sync.
+React + TypeScript web app for learning Mandarin with adaptive quiz practice, modality-level tracking, and cloud sync. Live at [mandarin.thawani.co](https://mandarin.thawani.co) (sign-in is invite-only; the code here is open to read and self-host).
 
 <p align="center"><a href="docs/media/saras-demo.mp4"><img src="docs/media/saras-demo.webp" width="360" alt="Saras demo video, playing silently with captions"></a><br><sub><a href="docs/media/saras-demo.mp4">Watch with sound</a> · street footage: AmbienceX, CC BY 3.0, via Wikimedia Commons</sub></p>
 
@@ -379,14 +379,14 @@ Historical incident (Feb 2, 2026): a migration changed ID references and added a
 9. **Trivia curation never ran (Sep 2026)** — `TRIVIA_DEBUG_SHOW_ALL` shipped `true` in the feature's first commit and stayed true, and the ranking effect returns early on it. Every generated card was shown, `rankTrivia` never ran in production, and each later "improve the recommendations" commit landed on code a debug flag had already switched off. **Lesson**: a debug override that skips a whole code path must default to off on `main`; a flag left on makes every subsequent fix to that path unobservable.
 10. **Accepted trivia words orphaned (Sep 2026)** — `addCustomWord` inserted the `vocabulary` row and left `user_progress` to the debounced sync. `loadFromCloud` replaces the local cache wholesale from `user_progress`, so a word added and not synced before the next app open disappeared from every surface while staying in the catalog. Now enrolled at add time. **Lesson**: a `vocabulary` row without `user_progress` is invisible — write both in the same action, never across a sync boundary.
 9. **Streak recovery paid the wrong gap (Sep 2026)** — extras were spent newest-gap-first, so older gaps expired out of `RECOVERY_WINDOW` and permanently severed the run behind them; users lost restorable streak length with no warning. **Lesson**: when credits expire, spend them earliest-deadline-first.
-11. **One account's progress written over another's (Oct 2026)** — the localStorage cache was shared by every account on a device and `App.tsx` loaded from the cloud once per page load, so signing into a second account without a reload kept the first account's words in memory and the next sync upserted them under the new user id (333 of Avi's rows became copies of Niyati's). The cache now records its owner (`langseed_cache_owner`), `loadFromCloud` drops a foreign cache and runs on every user-id change, and `syncToCloud` refuses to upload unless the in-memory words were loaded for that user. **Lesson**: any per-user data cached client-side must carry the user id, and the upload path must check it.
+11. **One account's progress written over another's (Oct 2026)** — the localStorage cache was shared by every account on a device and `App.tsx` loaded from the cloud once per page load, so signing into a second account without a reload kept the first account's words in memory and the next sync upserted them under the new user id (333 of one user's rows became copies of another's). The cache now records its owner (`langseed_cache_owner`), `loadFromCloud` drops a foreign cache and runs on every user-id change, and `syncToCloud` refuses to upload unless the in-memory words were loaded for that user. **Lesson**: any per-user data cached client-side must carry the user id, and the upload path must check it.
 
 ---
 
 ## Setup and Local Development
 
 ```bash
-git clone https://github.com/avi-otterai/mandarin.git && cd avi-mandarin
+git clone https://github.com/avijit-thawani/mandarin.git && cd mandarin
 npm install && cp .env.example .env && npm run dev
 ```
 
