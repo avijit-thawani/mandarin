@@ -47,7 +47,7 @@ analysis/*.sql
 # Local Netlify folder
 .netlify
 
-# extraction venv (see README: Content/Vocabulary Data)
+# extraction venv (see AGENTS.md: Content/Vocabulary Data)
 .venv-extract/
 
 # copyright files

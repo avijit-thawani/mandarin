@@ -2,7 +2,7 @@
 
 ## Project Context
 React/TypeScript webapp for learning Mandarin Chinese using spaced repetition (SRS).
-See README.md for full feature list, setup, tech stack, data model, and schema documentation.
+See AGENTS.md for the full feature list, data model, schema documentation, and known failures. README.md is the short public front page (pitch, setup) — keep it short.
 
 ## Repository
 - **GitHub**: https://github.com/avijit-thawani/mandarin.git
@@ -57,11 +57,11 @@ The migration renamed `concept_id` to `vocabulary_id` and added a foreign key to
 ## Task Workflow (ALWAYS FOLLOW)
 
 When working on any new task/feature:
-After completion of a feature/fix, you must automatically update README (but after testing).
+After completion of a feature/fix, you must automatically update AGENTS.md (but after testing; README.md only if the public pitch or setup changed).
 Then you must attempt to commit, merge, push, again without the user having to say it.
 
 ### 1. Understand First
-- [ ] Read `README.md` for project overview, data model, and schema
+- [ ] Read `AGENTS.md` for project overview, data model, and schema
 - [ ] Read `.cursorrules` for conventions and warnings
 - [ ] Understand current code structure before making changes
 
@@ -76,7 +76,7 @@ Then you must attempt to commit, merge, push, again without the user having to s
 - [ ] Test locally if applicable
 
 ### 4. Document
-- [ ] Update `README.md` if adding features or changing behavior
+- [ ] Update `AGENTS.md` if adding features or changing behavior
 - [ ] Add comments for complex logic
 
 ### 5. Test Before Push
