@@ -2,7 +2,10 @@
 
 A web app for learning Mandarin: adaptive quizzes on the words you choose, tracked separately for characters, pinyin, meaning and audio. Live at [mandarin.thawani.co](https://mandarin.thawani.co) (sign-in is invite-only; open an issue to ask).
 
-<p align="center"><video src="https://github.com/user-attachments/assets/81fdfc7a-4867-4567-be19-0616e39188aa" controls width="360"></video><br><sub>60-second demo, with sound (<a href="docs/media/saras-demo.mp4">MP4 file</a>) · street footage: AmbienceX, CC BY 3.0, via Wikimedia Commons</sub></p>
+<div align="center">
+  <video src="https://github.com/user-attachments/assets/81fdfc7a-4867-4567-be19-0616e39188aa" controls width="360"></video>
+</div>
+<p align="center"><sub>60-second demo, with sound (<a href="docs/media/saras-demo.mp4">MP4 file</a>) · street footage: AmbienceX, CC BY 3.0, via Wikimedia Commons</sub></p>
 
 ## What it does
 
